@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>픽셀 드레스업 ✨ Pixel Dress Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d1a;
+      --panel: #16213e;
+      --card: #1a1a2e;
+      --border: #e94560;
+      --accent: #e94560;
+      --accent2: #0f3460;
+      --text: #eaeaea;
+      --muted: #777;
+      --highlight: #53d8fb;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: 10px;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 3px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 {
+      font-size: 15px;
+      color: var(--accent);
+      text-shadow: 3px 3px 0 #000, 1px 1px 0 #ff88aa;
+      letter-spacing: 2px;
+    }
+    .header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: var(--accent2);
+      color: var(--text);
+      border: 2px solid var(--accent);
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 9px;
+      cursor: pointer;
+      transition: all 0.08s;
+      letter-spacing: 1px;
+    }
+    .btn:hover { background: var(--accent); color: #fff; transform: translate(-1px,-1px); box-shadow: 2px 2px 0 #000; }
+    .btn:active { transform: translate(1px,1px); box-shadow: none; }
+    .btn.secondary { border-color: var(--highlight); background: #0a2040; }
+    .btn.secondary:hover { background: var(--highlight); color: #000; }
+
+    /* === MAIN LAYOUT === */
+    .game-area {
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .left-panel {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .right-panel {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* === CHARACTER CANVAS === */
+    .canvas-wrapper {
+      background: var(--card);
+      border: 3px solid var(--accent);
+      padding: 8px;
+      position: relative;
+      box-shadow: 0 0 20px rgba(233, 69, 96, 0.3), inset 0 0 20px rgba(0,0,0,0.5);
+    }
+    #char-canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* === SKIN PICKER === */
+    .skin-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 2px solid #333;
+      padding: 8px 12px;
+    }
+    .skin-label { font-size: 8px; color: var(--muted); margin-right: 4px; }
+    .skin-swatch {
+      width: 26px; height: 26px;
+      border: 2px solid #444;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+    .skin-swatch:hover { border-color: #aaa; transform: scale(1.1); }
+    .skin-swatch.active { border-color: var(--accent); transform: scale(1.2); box-shadow: 0 0 6px var(--accent); }
+
+    /* === BG PICKER === */
+    .bg-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 2px solid #333;
+      padding: 8px 12px;
+    }
+    .bg-dot {
+      width: 20px; height: 20px;
+      border: 2px solid #444;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .bg-dot:hover { transform: scale(1.15); border-color: #aaa; }
+    .bg-dot.active { border-color: var(--highlight); box-shadow: 0 0 5px var(--highlight); }
+
+    /* === CATEGORY TABS === */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tab {
+      background: var(--card);
+      border: 2px solid #333;
+      color: var(--muted);
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 8px;
+      cursor: pointer;
+      transition: all 0.08s;
+    }
+    .tab:hover { border-color: #666; color: var(--text); }
+    .tab.active { border-color: var(--accent); color: var(--text); background: var(--panel); }
+
+    /* === ITEMS GRID === */
+    .items-section {
+      background: var(--card);
+      border: 2px solid #333;
+      padding: 10px;
+    }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 6px;
+    }
+    .item-card {
+      background: #111;
+      border: 2px solid #2a2a3a;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.08s;
+    }
+    .item-card:hover { border-color: #555; }
+    .item-card.active { border-color: var(--accent); background: #1e0a12; }
+    .item-preview {
+      width: 56px; height: 56px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .item-name { font-size: 7px; color: var(--muted); text-align: center; line-height: 1.4; }
+    .item-card.active .item-name { color: var(--text); }
+
+    /* === COLOR SECTION === */
+    .color-section {
+      background: var(--card);
+      border: 2px solid #333;
+      padding: 12px;
+    }
+    .color-section h3 { font-size: 8px; color: var(--muted); margin-bottom: 10px; }
+    .color-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .color-row label { font-size: 7px; color: var(--muted); width: 50px; }
+    .color-row input[type="color"] {
+      width: 44px; height: 28px;
+      border: 2px solid #444;
+      cursor: pointer;
+      background: none;
+      padding: 1px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+    .preset {
+      width: 18px; height: 18px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.08s;
+    }
+    .preset:hover { border-color: #fff; transform: scale(1.2); }
+
+    /* === MONSTERS SECTION === */
+    .monsters-section {
+      padding: 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+      border-top: 2px solid #222;
+    }
+    .monsters-section h2 {
+      font-size: 10px;
+      color: var(--highlight);
+      margin-bottom: 12px;
+      text-shadow: 2px 2px 0 #000;
+    }
+    .monsters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+      gap: 6px;
+    }
+    .monster-card {
+      background: #111;
+      border: 2px solid #2a2a3a;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1;
+      transition: border-color 0.08s;
+    }
+    .monster-card:hover { border-color: #555; }
+    .monster-card.active { border-color: var(--highlight); background: #001828; box-shadow: 0 0 8px rgba(83,216,251,0.3); }
+    .monster-card img { width: 44px; height: 44px; image-rendering: pixelated; }
+    .monster-none {
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .game-area { flex-direction: column; align-items: center; }
+      .right-panel { width: 100%; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>✨ 픽셀 드레스업</h1>
+  <div class="header-btns">
+    <button class="btn" onclick="randomOutfit()">🎲 랜덤</button>
+    <button class="btn secondary" onclick="saveChar()">💾 저장</button>
+  </div>
+</header>
+
+<div class="game-area">
+  <!-- LEFT: Controls -->
+  <div class="left-panel">
+    <div class="tabs" id="tabs"></div>
+    <div class="items-section">
+      <div class="items-grid" id="items"></div>
+    </div>
+    <div class="color-section">
+      <h3>🎨 색상</h3>
+      <div id="color-controls"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Character -->
+  <div class="right-panel">
+    <div class="canvas-wrapper">
+      <canvas id="char-canvas" width="380" height="460"></canvas>
+    </div>
+    <div class="skin-row">
+      <span class="skin-label">피부</span>
+      <div id="skin-swatches"></div>
+    </div>
+    <div class="bg-row">
+      <span class="skin-label">배경</span>
+      <div id="bg-dots"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MONSTERS -->
+<div class="monsters-section">
+  <h2>👾 몬스터 친구 — AetherForge 32px 에셋</h2>
+  <div class="monsters-grid" id="monsters"></div>
+</div>
+
+<script>
+// ============================================================
+// PIXEL DRESS UP GAME
+// Grid: 16 × 28 units, each unit = 14px → 224 × 392 canvas
+// Canvas: 380 × 460 (character centered: OX=78, OY=34)
+// ============================================================
+
+const PX = 14;
+const GW = 16, GH = 28;
+const CW = GW * PX; // 224
+const CH = GH * PX; // 392
+const CANVAS_W = 380, CANVAS_H = 460;
+const OX = Math.floor((CANVAS_W - CW) / 2); // 78
+const OY = Math.floor((CANVAS_H - CH) / 2); // 34
+
+// Character Y layout:
+// y=0..1  → hat overflow / tall hair
+// y=2..8  → head (7 rows)
+// y=9..10 → neck (2 rows)
+// y=11..17→ torso (7 rows)
+// y=18..25→ legs (8 rows)
+// y=26..27→ shoes (2 rows)
+
+// ============================================================
+// DRAWING UTILITIES
+// ============================================================
+
+function makeD(ctx, ox, oy, sc) {
+  return (gx, gy, gw, gh, color) => {
+    if (!color || color === 'none') return;
+    ctx.fillStyle = color;
+    ctx.fillRect(ox + gx * sc, oy + gy * sc, gw * sc, gh * sc);
+  };
+}
+
+function shade(hex, f) {
+  if (!hex || hex[0] !== '#' || hex.length < 7) return hex;
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * f)));
+  const g = Math.min(255, Math.max(0, Math.round(((n >> 8)  & 255) * f)));
+  const b = Math.min(255, Math.max(0, Math.round((n         & 255) * f)));
+  return '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+}
+
+// ============================================================
+// SKIN TONES
+// ============================================================
+const SKINS = [
+  { id: 's0', label: '밝은',   main: '#FDBCB4', dark: '#D4847A', light: '#FFD5CE' },
+  { id: 's1', label: '복숭아', main: '#F0A882', dark: '#C07848', light: '#F8C8A8' },
+  { id: 's2', label: '보통',   main: '#D4956A', dark: '#A06030', light: '#E8B080' },
+  { id: 's3', label: '탄',     main: '#B07850', dark: '#804820', light: '#C89868' },
+  { id: 's4', label: '어두운', main: '#7A4830', dark: '#4A2010', light: '#9A6848' },
+  { id: 's5', label: '요정',   main: '#C0D8F0', dark: '#80A8D0', light: '#E0F0FF' },
+];
+
+const BG_COLORS = [
+  '#2a2a4a','#0d1f37','#1a3020','#3a1a1a','#2d1f3d',
+  '#1a2a1a','#3a3020','#0a1a2a','#2a1a2a','#151515',
+];
+
+// ============================================================
+// DRAWING LAYERS
+// ============================================================
+
+function drawSkin(d, skin) {
+  const S = skin.main, Dk = skin.dark;
+  // Head
+  d(5, 2, 6, 1, S);   // very top
+  d(4, 3, 8, 1, S);
+  d(3, 4, 10, 4, S);  // main head (10 wide × 4 tall)
+  d(4, 8, 8, 1, S);   // chin
+  d(12, 4, 1, 4, Dk); // right-side head shadow
+  // Neck
+  d(6, 9, 4, 2, S);
+  // Arms
+  d(2, 11, 3, 7, S);  // left arm
+  d(11, 11, 3, 7, S); // right arm
+  d(1, 17, 4, 2, S);  // left hand
+  d(11, 17, 4, 2, S); // right hand
+  // Legs
+  d(4, 18, 4, 8, S);  // left leg
+  d(8, 18, 4, 8, S);  // right leg
+  // Ankles (below pants)
+  d(3, 26, 3, 2, S);
+  d(10, 26, 3, 2, S);
+}
+
+function drawFace(d, skin) {
+  const Dk = skin.dark;
+  // Eyebrows
+  d(5, 4, 2, 1, Dk); d(9, 4, 2, 1, Dk);
+  // Eye whites
+  d(5, 5, 2, 2, '#FFFFFF'); d(9, 5, 2, 2, '#FFFFFF');
+  // Pupils
+  d(5, 5, 1, 2, '#1a1a3e'); d(9, 5, 1, 2, '#1a1a3e');
+  // Iris highlight
+  d(5, 5, 1, 1, 'rgba(255,255,255,0.85)');
+  d(9, 5, 1, 1, 'rgba(255,255,255,0.85)');
+  // Eyelid shadow
+  d(5, 5, 2, 1, 'rgba(0,0,0,0.18)');
+  d(9, 5, 2, 1, 'rgba(0,0,0,0.18)');
+  // Blush
+  d(4, 6, 2, 1, 'rgba(255,130,130,0.45)');
+  d(10, 6, 2, 1, 'rgba(255,130,130,0.45)');
+  // Mouth
+  d(6, 7, 4, 1, '#C06878');
+  d(7, 7, 2, 1, '#E08898');
+}
+
+// ============================================================
+// ITEM STYLES
+// ============================================================
+
+const HAIR = {
+  none:      { label: '없음',     draw: (d, c) => {} },
+  short:     { label: '단발',     draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.32);
+    d(5,2,6,1,c); d(4,3,8,1,c);
+    d(3,4,2,4,c); d(11,4,2,4,c);
+    d(3,4,1,4,Lt); d(12,4,1,4,Dk);
+  }},
+  long:      { label: '긴 머리',  draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.28);
+    d(5,2,6,1,c); d(4,3,8,1,c);
+    d(3,4,2,6,c); d(11,4,2,6,c);
+    d(3,10,2,6,c); d(11,10,2,6,c);
+    d(3,16,2,2,c); d(11,16,2,2,c);
+    d(3,4,1,6,Lt); d(12,4,1,6,Dk);
+    d(3,10,1,6,Lt); d(12,10,1,6,Dk);
+  }},
+  bun:       { label: '올림머리', draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.4);
+    // Bun on top
+    d(5,0,6,3,c); d(6,0,4,1,Lt); d(10,0,1,3,Dk);
+    d(5,2,6,1,c); d(4,3,8,1,c);
+    d(3,4,2,4,c); d(11,4,2,4,c);
+    d(3,4,1,4,Lt); d(12,4,1,4,Dk);
+  }},
+  ponytail:  { label: '포니테일', draw(d, c) {
+    const Dk = shade(c, 0.65), Lt = shade(c, 1.3);
+    d(5,2,6,1,c); d(4,3,8,1,c);
+    d(3,4,2,4,c); d(11,4,2,4,c);
+    d(3,4,1,4,Lt); d(12,4,1,4,Dk);
+    // Tail (right side)
+    d(12,7,3,2,c); d(13,9,2,3,c);
+    d(13,12,2,3,Dk); d(14,15,1,2,Dk);
+    d(12,7,1,5,Lt);
+  }},
+  curly:     { label: '곱슬머리', draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.3);
+    d(3,1,10,2,c); d(2,3,12,4,c);
+    d(1,5,3,2,c); d(12,5,3,2,c);
+    d(2,3,1,4,Lt); d(13,3,1,4,Dk);
+  }},
+  pixie:     { label: '픽시컷',  draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.3);
+    d(4,2,8,2,c); d(3,4,2,3,c); d(11,4,2,3,c);
+    d(7,1,2,2,c); // spiky crown
+    d(4,2,1,2,Lt); d(11,2,1,3,Dk);
+  }},
+  twin:      { label: '양갈래',  draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.28);
+    d(5,2,6,1,c); d(4,3,8,1,c);
+    d(3,4,2,4,c); d(11,4,2,4,c);
+    // Left twin tail
+    d(2,7,3,2,c); d(1,9,3,3,Dk); d(1,12,2,3,Dk);
+    // Right twin tail
+    d(11,7,3,2,c); d(12,9,3,3,Dk); d(13,12,2,3,Dk);
+    d(3,4,1,4,Lt); d(12,4,1,4,Dk);
+  }},
+};
+
+const TOPS = {
+  tshirt:  { label: 'T셔츠',    draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.3);
+    d(4,11,8,7,c); d(2,11,3,5,c); d(11,11,3,5,c);
+    d(4,11,1,7,Lt); d(11,11,1,7,Dk);
+    d(2,11,1,5,Lt); d(13,11,1,5,Dk);
+  }},
+  hoodie:  { label: '후디',     draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.3);
+    d(4,11,8,7,c); d(2,11,3,7,c); d(11,11,3,7,c);
+    d(4,11,1,7,Lt); d(11,11,1,7,Dk);
+    d(2,11,1,7,Lt); d(13,11,1,7,Dk);
+    d(6,11,1,2,Dk); d(9,11,1,2,Dk); // drawstrings
+    d(5,15,6,3,Dk); // pocket
+    d(5,15,1,3,shade(c,0.55)); d(10,15,1,3,shade(c,0.55));
+  }},
+  dress:   { label: '원피스',   draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.3);
+    d(5,11,6,4,c); d(3,11,2,3,c); d(11,11,2,3,c); // bodice
+    d(3,15,10,6,c); d(2,18,12,5,c); // skirt (flared)
+    d(5,11,1,4,Lt); d(10,11,1,4,Dk);
+    d(3,15,1,6,Lt); d(12,15,1,6,Dk);
+    // Bow detail
+    d(7,11,1,1,Lt); d(8,11,1,1,Lt);
+  }},
+  tank:    { label: '민소매',   draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.3);
+    d(5,11,6,7,c);
+    d(5,11,1,7,Lt); d(10,11,1,7,Dk);
+  }},
+  jacket:  { label: '자켓',    draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.3);
+    d(4,11,8,7,c); d(2,11,3,7,c); d(11,11,3,7,c);
+    d(4,11,1,7,Lt); d(11,11,1,7,Dk);
+    d(2,11,1,7,Lt); d(13,11,1,7,Dk);
+    // Lapels (white collar)
+    d(7,11,2,3,'#EEEEEE');
+    d(7,11,1,2,shade('#EEEEEE',0.85));
+    // Buttons
+    d(7,14,1,1,Dk); d(7,16,1,1,Dk);
+  }},
+  sweater: { label: '스웨터',   draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.28);
+    d(4,11,8,7,c); d(2,11,3,7,c); d(11,11,3,7,c);
+    d(4,11,1,7,Lt); d(11,11,1,7,Dk);
+    d(2,11,1,7,Lt); d(13,11,1,7,Dk);
+    // Ribbing at hem
+    d(4,17,8,1,Dk); d(2,17,3,1,Dk); d(11,17,3,1,Dk);
+    // Collar ribbing
+    d(6,10,4,1,Dk);
+  }},
+};
+
+const BOTTOMS = {
+  none:    { label: '없음',     draw: (d, c) => {} },
+  jeans:   { label: '청바지',   draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.3);
+    d(4,18,4,8,c); d(8,18,4,8,c);
+    d(4,18,1,8,Lt); d(7,18,1,8,Dk);
+    d(8,18,1,8,Lt); d(11,18,1,8,Dk);
+    d(4,18,8,1,Dk); // waistband
+  }},
+  skirt:   { label: '스커트',   draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.3);
+    d(3,18,10,6,c); d(2,21,12,4,c); // flared
+    d(3,18,1,6,Lt); d(12,18,1,6,Dk);
+    d(3,18,10,1,Dk); // waistband
+  }},
+  shorts:  { label: '반바지',   draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.3);
+    d(4,18,4,4,c); d(8,18,4,4,c);
+    d(4,18,1,4,Lt); d(7,18,1,4,Dk);
+    d(8,18,1,4,Lt); d(11,18,1,4,Dk);
+    d(4,18,8,1,Dk);
+  }},
+  slacks:  { label: '슬랙스',   draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.28);
+    d(4,18,4,8,c); d(8,18,4,8,c);
+    d(6,18,1,8,Lt); d(10,18,1,8,Lt); // crease
+    d(4,18,8,1,Dk);
+  }},
+  miniskirt:{ label: '미니',    draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.3);
+    d(3,18,10,3,c); d(2,19,12,2,c);
+    d(3,18,1,3,Lt); d(12,18,1,3,Dk);
+    d(3,18,10,1,Dk);
+  }},
+};
+
+const SHOES = {
+  bare:     { label: '맨발',    draw: (d, c) => {} },
+  sneakers: { label: '운동화',  draw(d, c) {
+    const Dk = shade(c, 0.7), W = '#EEEEEE';
+    d(3,26,5,2,c); d(8,26,5,2,c); // body
+    d(3,27,5,1,W); d(8,27,5,1,W); // white sole
+    d(4,26,3,1,shade(c,1.3)); d(9,26,3,1,shade(c,1.3)); // laces
+    d(3,26,1,2,Dk); d(8,26,1,2,Dk); // toe tip
+  }},
+  boots:    { label: '부츠',    draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.25);
+    d(3,22,5,6,c); d(8,22,5,6,c);
+    d(3,22,1,6,Lt); d(7,22,1,6,Dk);
+    d(8,22,1,6,Lt); d(12,22,1,6,Dk);
+    d(3,25,5,1,Dk); d(8,25,5,1,Dk); // fold
+  }},
+  heels:    { label: '하이힐',  draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.3);
+    d(3,26,4,2,c); d(8,26,4,2,c);
+    d(3,26,1,2,Lt); d(6,26,1,2,Dk);
+    d(8,26,1,2,Lt); d(11,26,1,2,Dk);
+    d(6,27,1,1,Dk); d(11,27,1,1,Dk); // heel spike
+  }},
+  loafers:  { label: '로퍼',    draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.28);
+    d(3,26,5,2,c); d(8,26,5,2,c);
+    d(3,26,1,2,Lt); d(7,26,1,2,Dk);
+    d(8,26,1,2,Lt); d(12,26,1,2,Dk);
+    d(5,26,1,1,Lt); d(10,26,1,1,Lt); // bow
+  }},
+  platform: { label: '플랫폼',  draw(d, c) {
+    const Dk = shade(c, 0.65), Lt = shade(c, 1.3);
+    d(3,26,5,1,c); d(8,26,5,1,c); // upper
+    d(3,27,5,1,Dk); d(8,27,5,1,Dk); // thick sole
+    d(3,26,1,1,Lt); d(8,26,1,1,Lt);
+  }},
+};
+
+const HATS = {
+  none:    { label: '없음',     draw: (d, c) => {} },
+  beanie:  { label: '비니',     draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.45);
+    d(4,0,8,4,c); d(3,3,10,1,c);
+    d(6,0,4,2,Lt); // pompom
+    d(5,3,1,1,Dk); d(7,3,1,1,Dk); d(9,3,1,1,Dk); d(11,3,1,1,Dk); // ribbing
+    d(4,0,1,4,shade(c,1.1));
+  }},
+  cap:     { label: '야구모자', draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.28);
+    d(4,1,8,4,c); d(3,4,10,1,c);
+    d(2,4,12,1,Dk); // brim
+    d(7,1,2,1,Dk); // button on crown
+    d(4,1,1,4,Lt); d(11,1,1,4,Dk);
+  }},
+  witch:   { label: '마녀모자', draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.2);
+    d(6,-1,4,3,c); // cone
+    d(5,1,6,3,c);
+    d(3,4,10,1,c); d(2,4,1,1,Dk); d(13,4,1,1,Dk); // brim
+    d(5,4,6,1,shade('#ee88cc',0.85)); // hatband
+    d(6,1,1,2,Lt); // shine
+    d(9,1,1,2,Dk);
+  }},
+  crown:   { label: '왕관',     draw(d, c) {
+    const G = '#FFD700', G2 = '#FFA500';
+    d(4,2,8,2,G); // base
+    d(4,1,2,2,G); d(7,0,2,3,G); d(10,1,2,2,G); // spikes
+    d(5,2,2,1,'#FF4466'); d(9,2,2,1,'#4466FF'); d(7,1,2,1,'#44FF88'); // gems
+    d(4,2,1,2,G2); d(11,2,1,2,shade(G,1.3)); // shading
+  }},
+  ribbon:  { label: '리본 머리띠', draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.35);
+    d(3,3,10,1,c); // band
+    d(3,2,3,3,c); d(10,2,3,3,c); // wings
+    d(6,3,2,1,Dk); // knot
+    d(3,2,1,3,Lt); d(12,2,1,3,Dk);
+  }},
+};
+
+const ACCS = {
+  none:       { label: '없음',     draw: (d, c) => {} },
+  glasses:    { label: '안경',     draw(d, c) {
+    const F = c || '#4a3728';
+    d(3,5,2,1,F); d(5,4,2,3,F); d(7,5,2,1,F); d(9,4,2,3,F); d(11,5,2,1,F);
+    d(5,5,2,1,'rgba(160,210,255,0.35)'); d(9,5,2,1,'rgba(160,210,255,0.35)');
+  }},
+  sunglasses: { label: '선글라스', draw(d, c) {
+    const B = '#111122', T = '#888';
+    d(3,5,2,1,T); d(5,4,2,3,B); d(7,4,2,2,B); d(9,4,2,3,B); d(11,5,2,1,T);
+  }},
+  necklace:   { label: '목걸이',   draw(d, c) {
+    const C = c || '#FFD700', Lt = shade(C, 1.5);
+    d(6,10,1,1,C); d(7,11,2,1,C); d(9,10,1,1,C);
+    d(7,12,2,2,C); d(7,12,1,1,Lt); // pendant
+  }},
+  scarf:      { label: '스카프',   draw(d, c) {
+    const Dk = shade(c, 0.7), Lt = shade(c, 1.28);
+    d(5,9,6,3,c); d(4,11,3,5,c);
+    d(5,9,1,3,Lt); d(10,9,1,3,Dk);
+    d(4,15,1,1,Dk); d(6,15,1,1,Dk); // fringe
+  }},
+  bag:        { label: '가방',     draw(d, c) {
+    const Dk = shade(c, 0.68), Lt = shade(c, 1.3);
+    d(0,14,4,5,c); d(0,14,1,5,Lt); d(3,14,1,5,Dk);
+    d(1,12,1,2,Dk); d(2,11,2,1,Dk); // strap
+    d(1,16,2,1,shade(c,1.6)); // buckle
+  }},
+  earrings:   { label: '귀걸이',   draw(d, c) {
+    const Lt = shade(c, 1.5);
+    d(3,6,1,2,c); d(12,6,1,2,c); // dangling
+    d(3,5,1,1,Lt); d(12,5,1,1,Lt); // stud
+  }},
+};
+
+// ============================================================
+// APP STATE
+// ============================================================
+
+const state = {
+  skin:     's0',
+  bg:       BG_COLORS[0],
+  hair:     { style: 'short',    color: '#8B4513' },
+  top:      { style: 'tshirt',   color: '#4488CC' },
+  bottom:   { style: 'jeans',    color: '#2244AA' },
+  shoes:    { style: 'sneakers', color: '#EEEEEE' },
+  hat:      { style: 'none',     color: '#CC4488' },
+  acc:      { style: 'none',     color: '#FFD700' },
+  companion: null,
+  activeTab: 'hair',
+};
+
+const CATEGORIES = [
+  { id: 'hair',   label: '헤어',    items: HAIR },
+  { id: 'top',    label: '상의',    items: TOPS },
+  { id: 'bottom', label: '하의',    items: BOTTOMS },
+  { id: 'shoes',  label: '신발',    items: SHOES },
+  { id: 'hat',    label: '모자',    items: HATS },
+  { id: 'acc',    label: '악세서리',items: ACCS },
+];
+
+const PRESET_COLORS = [
+  '#FF4455','#FF7744','#FFCC44','#88DD44','#44CC88',
+  '#44DDFF','#4488FF','#8844FF','#CC44FF','#FF44CC',
+  '#FFFFFF','#BBBBBB','#888888','#444444','#111111',
+  '#FFE0A8','#DDB070','#AA7040','#663318','#331100',
+  '#FFD700','#C0C0C0','#CD7F32','#FF6B6B','#4ECDC4',
+  '#96CEB4','#DDA0DD','#87CEEB','#F0E68C','#3DDC84',
+];
+
+const MONSTER_URLS = [
+  'https://cdn.aetherforgeai.com/assets/94e0eba3-563c-4eef-a5cf-64b0e172f419.png',
+  'https://cdn.aetherforgeai.com/assets/ac835a7b-473a-43e5-9b9a-b6740677f432.png',
+  'https://cdn.aetherforgeai.com/assets/7f24f133-e338-4eec-9b69-3261a548ffaf.png',
+  'https://cdn.aetherforgeai.com/assets/435a780a-a8d8-4eab-8e26-8fa63b533ff3.png',
+  'https://cdn.aetherforgeai.com/assets/81810cf5-106c-415b-9148-e9f0213bfa03.png',
+  'https://cdn.aetherforgeai.com/assets/3e050786-ed4f-48a4-82bd-177a80edd9f7.png',
+  'https://cdn.aetherforgeai.com/assets/4f41bcf8-2abb-4f37-96e6-2dc3729690e9.png',
+  'https://cdn.aetherforgeai.com/assets/53a43074-d917-4e92-86f4-80aaec377292.png',
+  'https://cdn.aetherforgeai.com/assets/3caf5cca-960c-407b-8987-57f745fe3ea2.png',
+  'https://cdn.aetherforgeai.com/assets/a20f305b-bdea-4737-b998-b3cf0486a5a0.png',
+  'https://cdn.aetherforgeai.com/assets/a8c825ac-afc5-4ae9-921c-05ad047b7f34.png',
+  'https://cdn.aetherforgeai.com/assets/02800c50-aa40-4610-852a-d2b9e3bcc056.png',
+  'https://cdn.aetherforgeai.com/assets/ca222e9b-5d98-424c-80b1-b65ee8ec7a50.png',
+  'https://cdn.aetherforgeai.com/assets/1a04bd61-0e4b-4b7d-b174-3c5c5b78bf25.png',
+  'https://cdn.aetherforgeai.com/assets/056d2090-fc61-410b-8ac1-4377cefc4222.png',
+  'https://cdn.aetherforgeai.com/assets/4a52d066-33fc-44e4-9873-bd56501a68a5.png',
+  'https://cdn.aetherforgeai.com/assets/63dbb03e-ff1d-4273-bd95-b78830ceabd2.png',
+  'https://cdn.aetherforgeai.com/assets/e9ce35f9-a8fb-404b-ba90-b0203a7e4cad.png',
+  'https://cdn.aetherforgeai.com/assets/c4ad1841-be2e-456f-85bc-188415ca9e7b.png',
+  'https://cdn.aetherforgeai.com/assets/0e2be859-ad0e-4b8b-9485-a33ca752bcd8.png',
+  'https://cdn.aetherforgeai.com/assets/7bbb7c2f-f287-45e8-bcf2-2da9333ffb56.png',
+  'https://cdn.aetherforgeai.com/assets/0f2062a8-1e1b-4515-bd5b-f3e27ba484e3.png',
+  'https://cdn.aetherforgeai.com/assets/1022cf15-4735-437d-acb8-cabbca821f05.png',
+  'https://cdn.aetherforgeai.com/assets/1a9dd2a8-e869-4e3b-9ab4-dd62fb3dd846.png',
+  'https://cdn.aetherforgeai.com/assets/dcf22e86-7c86-48ab-803b-e9d82842b856.png',
+  'https://cdn.aetherforgeai.com/assets/c27e2cd2-c10b-4e71-98c8-485639bd68f9.png',
+  'https://cdn.aetherforgeai.com/assets/4d29e2c3-548f-46e9-aa32-ffa7a5d94961.png',
+  'https://cdn.aetherforgeai.com/assets/79ccd8a9-6567-4a02-8d08-23d6fc3100d5.png',
+  'https://cdn.aetherforgeai.com/assets/40743b9d-6520-4e4d-9a06-5d5739df5f2e.png',
+  'https://cdn.aetherforgeai.com/assets/835d3c8e-5429-4de0-94c1-770155ef11ab.png',
+  'https://cdn.aetherforgeai.com/assets/0a8061da-ee8e-4571-b1c0-40f42070b9d8.png',
+  'https://cdn.aetherforgeai.com/assets/4a62225c-7aa9-4580-813a-ce2dc16499ea.png',
+  'https://cdn.aetherforgeai.com/assets/5795a761-bd53-4690-bdfe-a09dc256edd4.png',
+  'https://cdn.aetherforgeai.com/assets/d1143760-df54-48e7-a67b-514b85b0086d.png',
+  'https://cdn.aetherforgeai.com/assets/aeaf9b2c-0702-4a2a-a8bc-b12ed7952343.png',
+  'https://cdn.aetherforgeai.com/assets/b2aab6f5-06cd-4ceb-997d-b5980055e9eb.png',
+  'https://cdn.aetherforgeai.com/assets/4c7e4287-20b6-47b9-b441-2731d54bac04.png',
+  'https://cdn.aetherforgeai.com/assets/7f9439f9-99ad-492a-bc5b-c7f560922f69.png',
+  'https://cdn.aetherforgeai.com/assets/ba9c8be4-0bee-4b5b-b835-7027f250748e.png',
+  'https://cdn.aetherforgeai.com/assets/7625604c-052e-4664-bfaa-1d91b7ac79b8.png',
+];
+
+// ============================================================
+// RENDER
+// ============================================================
+
+let companionImg = null;
+
+function renderChar() {
+  const canvas = document.getElementById('char-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+  // Background gradient
+  const bg = state.bg;
+  const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+  grad.addColorStop(0, shade(bg, 1.5));
+  grad.addColorStop(1, shade(bg, 0.6));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+  // Subtle floor line
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(0, OY + CH - 4, CANVAS_W, 4);
+
+  const d = makeD(ctx, OX, OY, PX);
+  const skin = SKINS.find(s => s.id === state.skin) || SKINS[0];
+
+  // Draw layers: bottom → up
+  BOTTOMS[state.bottom.style]?.draw(d, state.bottom.color);
+  SHOES[state.shoes.style]?.draw(d, state.shoes.color);
+  drawSkin(d, skin);
+  TOPS[state.top.style]?.draw(d, state.top.color);
+  HATS[state.hat.style]?.draw(d, state.hat.color);
+  HAIR[state.hair.style]?.draw(d, state.hair.color);
+  ACCS[state.acc.style]?.draw(d, state.acc.color);
+  drawFace(d, skin);
+
+  // Pixel grid overlay (very subtle)
+  ctx.globalAlpha = 0.04;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 0.5;
+  for (let x = OX; x <= OX + CW; x += PX) {
+    ctx.beginPath(); ctx.moveTo(x, OY); ctx.lineTo(x, OY + CH); ctx.stroke();
+  }
+  for (let y = OY; y <= OY + CH; y += PX) {
+    ctx.beginPath(); ctx.moveTo(OX, y); ctx.lineTo(OX + CW, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Companion (bottom-right, scaled up 3×)
+  if (companionImg && companionImg.complete && companionImg.naturalWidth > 0) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(companionImg, CANVAS_W - 108, CANVAS_H - 108, 96, 96);
+  }
+}
+
+// ============================================================
+// ITEM PREVIEW (64×64 canvas, scale=2)
+// ============================================================
+
+const PREV_PX = 2;
+const PREV_OX = Math.floor((64 - GW * PREV_PX) / 2); // 16
+const PREV_OY = Math.floor((64 - GH * PREV_PX) / 2); // 4
+
+function renderPreview(canvas, catId, itemId) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 64, 64);
+  ctx.fillStyle = '#111';
+  ctx.fillRect(0, 0, 64, 64);
+
+  const d = makeD(ctx, PREV_OX, PREV_OY, PREV_PX);
+  const skin = SKINS.find(s => s.id === state.skin) || SKINS[0];
+
+  // Draw body silhouette in muted tone
+  const dSil = makeD(ctx, PREV_OX, PREV_OY, PREV_PX);
+  const sil = '#2a2a3e';
+
+  // Silhouette rects (same shape as drawSkin)
+  for (const [gx,gy,gw,gh] of [
+    [5,2,6,1],[4,3,8,1],[3,4,10,4],[4,8,8,1],
+    [6,9,4,2],[2,11,3,7],[11,11,3,7],[1,17,4,2],[11,17,4,2],
+    [4,18,4,8],[8,18,4,8],[3,26,3,2],[10,26,3,2]
+  ]) {
+    dSil(gx, gy, gw, gh, sil);
+  }
+
+  // Draw the specific item highlighted
+  const catMap = { hair: HAIR, top: TOPS, bottom: BOTTOMS, shoes: SHOES, hat: HATS, acc: ACCS };
+  const itemColor = state[catId]?.color || '#4488CC';
+  catMap[catId]?.[itemId]?.draw(d, itemColor);
+
+  // Small face dots for context
+  d(5,5,1,1,'#fff'); d(9,5,1,1,'#fff');
+}
+
+// ============================================================
+// UI BUILDERS
+// ============================================================
+
+function buildTabs() {
+  document.getElementById('tabs').innerHTML = CATEGORIES.map(cat =>
+    `<button class="tab ${cat.id === state.activeTab ? 'active' : ''}"
+      onclick="selectTab('${cat.id}')">${cat.label}</button>`
+  ).join('');
+}
+
+function buildItems() {
+  const cat = CATEGORIES.find(c => c.id === state.activeTab);
+  document.getElementById('items').innerHTML = Object.entries(cat.items).map(([id, item]) =>
+    `<div class="item-card ${state[cat.id]?.style === id ? 'active' : ''}"
+         onclick="selectItem('${cat.id}','${id}')">
+       <canvas class="item-preview" id="prev-${cat.id}-${id}" width="64" height="64"></canvas>
+       <div class="item-name">${item.label}</div>
+     </div>`
+  ).join('');
+  // Draw previews after DOM insertion
+  requestAnimationFrame(() => {
+    Object.keys(cat.items).forEach(id => {
+      const el = document.getElementById(`prev-${cat.id}-${id}`);
+      if (el) renderPreview(el, cat.id, id);
+    });
+  });
+}
+
+function buildColors() {
+  const catId = state.activeTab;
+  const cur = state[catId]?.color || '#4488CC';
+  document.getElementById('color-controls').innerHTML = `
+    <div class="color-row">
+      <label>${CATEGORIES.find(c=>c.id===catId)?.label} 색</label>
+      <input type="color" id="cpicker" value="${cur}" oninput="setColor('${catId}',this.value)">
+    </div>
+    <div class="presets">
+      ${PRESET_COLORS.map(c =>
+        `<div class="preset" style="background:${c}" onclick="setColor('${catId}','${c}')"></div>`
+      ).join('')}
+    </div>`;
+}
+
+function buildSkinSwatches() {
+  document.getElementById('skin-swatches').innerHTML = SKINS.map(s =>
+    `<div class="skin-swatch ${s.id === state.skin ? 'active' : ''}"
+         style="background:${s.main}" title="${s.label}"
+         onclick="setSkin('${s.id}')"></div>`
+  ).join('');
+}
+
+function buildBgDots() {
+  document.getElementById('bg-dots').innerHTML = BG_COLORS.map(c =>
+    `<div class="bg-dot ${c === state.bg ? 'active' : ''}"
+         style="background:${c}" onclick="setBg('${c}')"></div>`
+  ).join('');
+}
+
+function buildMonsters() {
+  document.getElementById('monsters').innerHTML =
+    `<div class="monster-card ${state.companion === null ? 'active' : ''}" onclick="setCompanion(null)">
+       <div class="monster-none">✕</div>
+     </div>` +
+    MONSTER_URLS.map(url =>
+      `<div class="monster-card ${state.companion === url ? 'active' : ''}"
+            onclick="setCompanion('${url}')">
+         <img src="${url}" alt="monster" loading="lazy"
+              onerror="this.parentElement.style.opacity='0.3'">
+       </div>`
+    ).join('');
+}
+
+// ============================================================
+// EVENT HANDLERS
+// ============================================================
+
+function selectTab(catId) {
+  state.activeTab = catId;
+  buildTabs();
+  buildItems();
+  buildColors();
+}
+
+function selectItem(catId, itemId) {
+  state[catId].style = itemId;
+  buildItems();
+  renderChar();
+}
+
+function setColor(catId, color) {
+  state[catId].color = color;
+  const picker = document.getElementById('cpicker');
+  if (picker) picker.value = color;
+  buildItems();
+  renderChar();
+}
+
+function setSkin(skinId) {
+  state.skin = skinId;
+  buildSkinSwatches();
+  buildItems();
+  renderChar();
+}
+
+function setBg(color) {
+  state.bg = color;
+  buildBgDots();
+  renderChar();
+}
+
+function setCompanion(url) {
+  state.companion = url;
+  if (url) {
+    companionImg = new Image();
+    companionImg.crossOrigin = 'anonymous';
+    companionImg.onload = renderChar;
+    companionImg.onerror = () => { companionImg = null; renderChar(); };
+    companionImg.src = url;
+  } else {
+    companionImg = null;
+    renderChar();
+  }
+  buildMonsters();
+}
+
+// ============================================================
+// RANDOM OUTFIT
+// ============================================================
+
+function hsl(h, s, l) {
+  l /= 100; const a = s * Math.min(l, 1-l) / 100;
+  const f = n => { const k=(n+h/30)%12, v=l-a*Math.max(Math.min(k-3,9-k,1),-1); return Math.round(255*v).toString(16).padStart(2,'0'); };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+function randColor() { return hsl(Math.random()*360, 40+Math.random()*60, 25+Math.random()*50); }
+function randKey(obj) { const k=Object.keys(obj); return k[Math.floor(Math.random()*k.length)]; }
+
+function randomOutfit() {
+  state.skin = SKINS[Math.floor(Math.random() * SKINS.length)].id;
+  state.bg   = BG_COLORS[Math.floor(Math.random() * BG_COLORS.length)];
+  state.hair.style   = randKey(HAIR);   state.hair.color   = randColor();
+  state.top.style    = randKey(TOPS);   state.top.color    = randColor();
+  state.bottom.style = randKey(BOTTOMS);state.bottom.color = randColor();
+  state.shoes.style  = randKey(SHOES);  state.shoes.color  = randColor();
+  state.hat.style    = Math.random() > 0.45 ? randKey(HATS) : 'none';
+  state.hat.color    = randColor();
+  state.acc.style    = Math.random() > 0.5  ? randKey(ACCS) : 'none';
+  state.acc.color    = randColor();
+  buildSkinSwatches();
+  buildBgDots();
+  buildTabs();
+  buildItems();
+  buildColors();
+  renderChar();
+}
+
+// ============================================================
+// SAVE
+// ============================================================
+
+function saveChar() {
+  const canvas = document.getElementById('char-canvas');
+  const link = document.createElement('a');
+  link.download = 'pixel-character.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+function init() {
+  buildTabs();
+  buildItems();
+  buildColors();
+  buildSkinSwatches();
+  buildBgDots();
+  buildMonsters();
+  renderChar();
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "pixel-dress-up",
+  "version": "1.0.0",
+  "description": "픽셀 드레스업 게임 - AetherForge 에셋 기반",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}
